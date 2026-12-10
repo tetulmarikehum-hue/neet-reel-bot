@@ -1,0 +1,10 @@
+name = "neet-reel-worker"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+GITHUB_REPO = "YOUR_GITHUB_USERNAME/neet-reel-bot"
+GITHUB_WORKFLOW = "daily_reels.yml"
+GITHUB_REF = "main"
+
+# Auto schedule band hai - reels sirf Telegram command se banti hain.
