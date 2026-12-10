@@ -1,0 +1,18 @@
+name: Unpack
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -q neet-reel-bot.zip
+          cp -r neet-reel-bot/. .
+          rm -rf neet-reel-bot neet-reel-bot.zip .github/workflows/daily_reels.yml
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "unpack"
+          git push
