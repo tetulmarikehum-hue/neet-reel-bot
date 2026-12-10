@@ -1,0 +1,50 @@
+name: NEET Daily Reels
+
+on:
+  workflow_dispatch:
+    inputs:
+      custom_text:
+        description: 'all / /physics / /chem / /bio (+ chapter word)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: neet-reels
+  cancel-in-progress: false
+
+jobs:
+  make-and-send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libraqm0 libfribidi0
+      - run: pip install -r requirements.txt
+      - name: Make reels and send to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          APP_NAME: ${{ secrets.APP_NAME }}
+          PLAY_STORE_URL: ${{ secrets.PLAY_STORE_URL }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CUSTOM_TEXT: ${{ inputs.custom_text }}
+        run: python main.py
+      - name: Save history
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history.json
+          git diff --staged --quiet || git commit -m "chore: reel history"
+          git pull --rebase
+          git push
